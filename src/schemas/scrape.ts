@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AnimeTypeSchema } from './common.js';
 
 export const MediaTypeSchema = z.enum(['tv', 'movie']);
 
@@ -34,7 +35,7 @@ export const ScrapeDetailSchemaResponse = z.object({
   cover: z.string().nullable(),
   banner: z.string().nullable(),
   status: z.enum(['draft', 'upcoming', 'airing', 'completed']),
-  type: z.enum(['movie', 'japanese', 'american', 'chinese', 'adult']),
+  type: AnimeTypeSchema,
   year: z.number(),
   month: z.enum(['january', 'april', 'july', 'october']),
   director: z.string(),

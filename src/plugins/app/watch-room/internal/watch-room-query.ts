@@ -15,6 +15,7 @@ interface VideoBriefSource {
   animeId: string | null;
   animeName: string | null;
   animeCover: string | null;
+  animeType: AnimeType | null;
 }
 
 /**
@@ -30,7 +31,8 @@ const toVideoBrief = (video: VideoBriefSource | null) =>
         episode: video.episode,
         animeId: video.animeId,
         animeName: video.animeName,
-        animeCover: video.animeCover
+        animeCover: video.animeCover,
+        animeType: video.animeType
       }
     : null;
 
@@ -50,6 +52,7 @@ const toRoomSummary = (item: {
   animeId: string | null;
   animeName: string | null;
   animeCover: string | null;
+  animeType: AnimeType | null;
   createdAt: Date;
 }) => ({
   id: item.id,
@@ -69,7 +72,8 @@ const toRoomSummary = (item: {
     episode: item.videoEpisode,
     animeId: item.animeId,
     animeName: item.animeName,
-    animeCover: item.animeCover
+    animeCover: item.animeCover,
+    animeType: item.animeType
   }),
   createdAt: item.createdAt
 });

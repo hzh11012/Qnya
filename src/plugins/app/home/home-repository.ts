@@ -80,6 +80,7 @@ const createHomeRepository = (fastify: FastifyInstance) => {
         .select({
           animeId: animeTable.id,
           name: animeTable.name,
+          type: animeTable.type,
           season: animeTable.season,
           seasonName: animeTable.seasonName,
           banner: animeTable.banner,
@@ -96,6 +97,7 @@ const createHomeRepository = (fastify: FastifyInstance) => {
 
       return rows.map(row => ({
         animeId: row.animeId,
+        type: row.type,
         videoId: videoStats.get(row.animeId)?.firstId ?? null,
         name: row.name + buildSeasonSuffix(row.season, row.seasonName),
         // TMDB banner 存的是 w500，大图场景换 w1280 避免拉伸模糊（非 TMDB URL 不含该段，不受影响）
@@ -117,6 +119,7 @@ const createHomeRepository = (fastify: FastifyInstance) => {
         .select({
           animeId: animeTable.id,
           name: animeTable.name,
+          type: animeTable.type,
           season: animeTable.season,
           seasonName: animeTable.seasonName,
           cover: animeTable.cover,
@@ -134,6 +137,7 @@ const createHomeRepository = (fastify: FastifyInstance) => {
 
       return rows.map(row => ({
         animeId: row.animeId,
+        type: row.type,
         videoId: videoStats.get(row.animeId)?.firstId ?? null,
         name: row.name + buildSeasonSuffix(row.season, row.seasonName),
         cover: row.cover,
@@ -150,6 +154,7 @@ const createHomeRepository = (fastify: FastifyInstance) => {
         .select({
           animeId: animeTable.id,
           name: animeTable.name,
+          type: animeTable.type,
           season: animeTable.season,
           seasonName: animeTable.seasonName,
           // 横版卡片用 banner（竖版海报不合适）
@@ -188,6 +193,7 @@ const createHomeRepository = (fastify: FastifyInstance) => {
         const stats = videoStats.get(row.animeId);
         return {
           animeId: row.animeId,
+          type: row.type,
           // 优先跳转到观看过的那一集（续播），否则取第一集
           videoId: row.watchedVideoId ?? stats?.firstId ?? null,
           name: row.name + buildSeasonSuffix(row.season, row.seasonName),
@@ -247,6 +253,7 @@ const createHomeRepository = (fastify: FastifyInstance) => {
             type: types[index],
             items: rows.map(row => ({
               animeId: row.animeId,
+              type: types[index],
               videoId: videoStats.get(row.animeId)?.firstId ?? null,
               name: row.name + buildSeasonSuffix(row.season, row.seasonName),
               cover: row.cover,

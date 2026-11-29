@@ -1,10 +1,11 @@
 import { z } from 'zod';
-import { IdSchema } from './common.js';
+import { AnimeTypeSchema, IdSchema } from './common.js';
 import { ClientAnimeStatusSchema } from './play.js';
 
 /** 首页推荐条目（竖版 3/4 卡） */
 export const HomeAnimeItemSchema = z.object({
   animeId: IdSchema,
+  type: AnimeTypeSchema,
   /** 用于跳转播放页的集数 id（取第一集） */
   videoId: IdSchema.nullable(),
   name: z.string(),
@@ -31,13 +32,14 @@ export const HomeCollectionItemSchema = HomeAnimeItemSchema.omit({
 
 /** 类型推荐行（adult 类型仅对高级会员/管理员可见） */
 export const HomeTypeRowSchema = z.object({
-  type: z.enum(['movie', 'japanese', 'american', 'chinese', 'adult']),
+  type: AnimeTypeSchema,
   items: z.array(HomeAnimeItemSchema)
 });
 
 /** 首页轮播条目（横版 banner 大图，精选最近更新的在播番剧） */
 export const HomeBannerItemSchema = z.object({
   animeId: IdSchema,
+  type: AnimeTypeSchema,
   videoId: IdSchema.nullable(),
   name: z.string(),
   banner: z.string().nullable(),

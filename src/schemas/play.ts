@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { IdSchema } from './common.js';
+import { AnimeTypeSchema, IdSchema } from './common.js';
 
 export const ClientPlayParamsSchema = z.object({ videoId: IdSchema });
 
@@ -16,6 +16,8 @@ export const ClientAnimeStatusSchema = z.enum([
 export const ClientPlayAnimeItemSchema = z.object({
   id: IdSchema,
   name: z.string(),
+  /** 番剧类型：客户端据此给里番封面打码 */
+  type: AnimeTypeSchema,
   season: z.number(),
   seasonName: z.string().nullable(),
   cover: z.string(),
@@ -39,7 +41,7 @@ export const ClientPlayDetailSchema = z.object({
   description: z.string(),
   cover: z.string(),
   status: ClientAnimeStatusSchema,
-  type: z.enum(['movie', 'japanese', 'american', 'chinese', 'adult']),
+  type: AnimeTypeSchema,
   year: z.number(),
   month: z.enum(['january', 'april', 'july', 'october']),
   director: z.string(),

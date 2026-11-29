@@ -11,6 +11,20 @@ export const EmailSchema = z.email().min(1).max(255);
 export const IdSchema = z.uuid();
 
 /**
+ * 番剧类型（枚举，前端生成类型即字面量联合）
+ *
+ * 各端点共用一份：若某处图省事写成 `z.string()`，OpenAPI 里就退化成 string，
+ * 前端只能靠 `as` 断言，`type === 'adult'` 这类判断也失去编译期保护。
+ */
+export const AnimeTypeSchema = z.enum([
+  'movie',
+  'japanese',
+  'american',
+  'chinese',
+  'adult'
+]);
+
+/**
  * 数组型 query 参数
  * Fastify 对 `?a=1` 解析为 string、`?a=1&a=2` 才解析为 array，
  * 单值时自动包裹为数组，避免前端只选一项时校验失败

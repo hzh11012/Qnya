@@ -187,6 +187,7 @@ const createWatchRoomRepository = (fastify: FastifyInstance) => {
             animeId: animeTable.id,
             animeName: animeTable.name,
             animeCover: animeTable.cover,
+            animeType: animeTable.type,
             createdAt: watchRoomsTable.createdAt,
             memberCount
           })
@@ -250,6 +251,7 @@ const createWatchRoomRepository = (fastify: FastifyInstance) => {
             animeId: animeTable.id,
             animeName: animeTable.name,
             animeCover: animeTable.cover,
+            animeType: animeTable.type,
             createdAt: watchRoomsTable.createdAt,
             memberCount
           })

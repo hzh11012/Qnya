@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { IdSchema, PaginationQuerySchema } from './common.js';
+import { AnimeTypeSchema, IdSchema, PaginationQuerySchema } from './common.js';
 
 export const SearchSuggestQuerySchema = z.object({
   // trim 前置，防止纯空白关键词穿透为全表匹配
@@ -37,7 +37,7 @@ export const SearchAnimeItemSchema = z.object({
   cover: z.string(),
   banner: z.string(),
   status: z.string(),
-  type: z.string(),
+  type: AnimeTypeSchema,
   director: z.string(),
   cv: z.string(),
   year: z.number(),

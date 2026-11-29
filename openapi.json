@@ -5065,6 +5065,16 @@
                                   },
                                   "animeCover": {
                                     "type": "string"
+                                  },
+                                  "animeType": {
+                                    "type": "string",
+                                    "enum": [
+                                      "movie",
+                                      "japanese",
+                                      "american",
+                                      "chinese",
+                                      "adult"
+                                    ]
                                   }
                                 },
                                 "required": [
@@ -5073,7 +5083,8 @@
                                   "episode",
                                   "animeId",
                                   "animeName",
-                                  "animeCover"
+                                  "animeCover",
+                                  "animeType"
                                 ],
                                 "additionalProperties": false
                               },
@@ -6583,6 +6594,16 @@
                             },
                             "animeCover": {
                               "type": "string"
+                            },
+                            "animeType": {
+                              "type": "string",
+                              "enum": [
+                                "movie",
+                                "japanese",
+                                "american",
+                                "chinese",
+                                "adult"
+                              ]
                             }
                           },
                           "required": [
@@ -6591,7 +6612,8 @@
                             "episode",
                             "animeId",
                             "animeName",
-                            "animeCover"
+                            "animeCover",
+                            "animeType"
                           ],
                           "additionalProperties": false
                         },
@@ -7605,7 +7627,14 @@
                                 "type": "string"
                               },
                               "type": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                  "movie",
+                                  "japanese",
+                                  "american",
+                                  "chinese",
+                                  "adult"
+                                ]
                               },
                               "director": {
                                 "type": "string"
@@ -7822,7 +7851,14 @@
                                 "type": "string"
                               },
                               "type": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                  "movie",
+                                  "japanese",
+                                  "american",
+                                  "chinese",
+                                  "adult"
+                                ]
                               },
                               "director": {
                                 "type": "string"
@@ -8062,6 +8098,16 @@
                                 "format": "uuid",
                                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                               },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "movie",
+                                  "japanese",
+                                  "american",
+                                  "chinese",
+                                  "adult"
+                                ]
+                              },
                               "videoId": {
                                 "nullable": true,
                                 "type": "string",
@@ -8092,6 +8138,7 @@
                             },
                             "required": [
                               "animeId",
+                              "type",
                               "videoId",
                               "name",
                               "banner",
@@ -8112,6 +8159,16 @@
                                 "type": "string",
                                 "format": "uuid",
                                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "movie",
+                                  "japanese",
+                                  "american",
+                                  "chinese",
+                                  "adult"
+                                ]
                               },
                               "videoId": {
                                 "nullable": true,
@@ -8146,6 +8203,7 @@
                             },
                             "required": [
                               "animeId",
+                              "type",
                               "videoId",
                               "name",
                               "cover",
@@ -8167,6 +8225,16 @@
                                 "type": "string",
                                 "format": "uuid",
                                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "movie",
+                                  "japanese",
+                                  "american",
+                                  "chinese",
+                                  "adult"
+                                ]
                               },
                               "videoId": {
                                 "nullable": true,
@@ -8209,6 +8277,7 @@
                             },
                             "required": [
                               "animeId",
+                              "type",
                               "videoId",
                               "name",
                               "remark",
@@ -8248,6 +8317,16 @@
                                       "format": "uuid",
                                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                                     },
+                                    "type": {
+                                      "type": "string",
+                                      "enum": [
+                                        "movie",
+                                        "japanese",
+                                        "american",
+                                        "chinese",
+                                        "adult"
+                                      ]
+                                    },
                                     "videoId": {
                                       "nullable": true,
                                       "type": "string",
@@ -8285,6 +8364,7 @@
                                   },
                                   "required": [
                                     "animeId",
+                                    "type",
                                     "videoId",
                                     "name",
                                     "cover",
@@ -8423,6 +8503,16 @@
                                 "format": "uuid",
                                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                               },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "movie",
+                                  "japanese",
+                                  "american",
+                                  "chinese",
+                                  "adult"
+                                ]
+                              },
                               "name": {
                                 "type": "string"
                               },
@@ -8455,6 +8545,7 @@
                             },
                             "required": [
                               "animeId",
+                              "type",
                               "name",
                               "cover",
                               "remark",
@@ -8546,6 +8637,16 @@
                                 "format": "uuid",
                                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                               },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "movie",
+                                  "japanese",
+                                  "american",
+                                  "chinese",
+                                  "adult"
+                                ]
+                              },
                               "name": {
                                 "type": "string"
                               },
@@ -8576,6 +8677,7 @@
                             },
                             "required": [
                               "animeId",
+                              "type",
                               "name",
                               "banner",
                               "videoId",
@@ -8867,6 +8969,16 @@
                               "name": {
                                 "type": "string"
                               },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "movie",
+                                  "japanese",
+                                  "american",
+                                  "chinese",
+                                  "adult"
+                                ]
+                              },
                               "season": {
                                 "type": "number"
                               },
@@ -8909,6 +9021,7 @@
                             "required": [
                               "id",
                               "name",
+                              "type",
                               "season",
                               "seasonName",
                               "cover",
@@ -8937,6 +9050,16 @@
                               "name": {
                                 "type": "string"
                               },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "movie",
+                                  "japanese",
+                                  "american",
+                                  "chinese",
+                                  "adult"
+                                ]
+                              },
                               "season": {
                                 "type": "number"
                               },
@@ -8979,6 +9102,7 @@
                             "required": [
                               "id",
                               "name",
+                              "type",
                               "season",
                               "seasonName",
                               "cover",
@@ -9522,7 +9646,14 @@
                                 "type": "string"
                               },
                               "type": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                  "movie",
+                                  "japanese",
+                                  "american",
+                                  "chinese",
+                                  "adult"
+                                ]
                               },
                               "director": {
                                 "type": "string"
@@ -10006,6 +10137,16 @@
                                   },
                                   "animeCover": {
                                     "type": "string"
+                                  },
+                                  "animeType": {
+                                    "type": "string",
+                                    "enum": [
+                                      "movie",
+                                      "japanese",
+                                      "american",
+                                      "chinese",
+                                      "adult"
+                                    ]
                                   }
                                 },
                                 "required": [
@@ -10014,7 +10155,8 @@
                                   "episode",
                                   "animeId",
                                   "animeName",
-                                  "animeCover"
+                                  "animeCover",
+                                  "animeType"
                                 ],
                                 "additionalProperties": false
                               },
@@ -10177,6 +10319,16 @@
                             },
                             "animeCover": {
                               "type": "string"
+                            },
+                            "animeType": {
+                              "type": "string",
+                              "enum": [
+                                "movie",
+                                "japanese",
+                                "american",
+                                "chinese",
+                                "adult"
+                              ]
                             }
                           },
                           "required": [
@@ -10185,7 +10337,8 @@
                             "episode",
                             "animeId",
                             "animeName",
-                            "animeCover"
+                            "animeCover",
+                            "animeType"
                           ],
                           "additionalProperties": false
                         },
@@ -10402,6 +10555,16 @@
                             },
                             "animeCover": {
                               "type": "string"
+                            },
+                            "animeType": {
+                              "type": "string",
+                              "enum": [
+                                "movie",
+                                "japanese",
+                                "american",
+                                "chinese",
+                                "adult"
+                              ]
                             }
                           },
                           "required": [
@@ -10410,7 +10573,8 @@
                             "episode",
                             "animeId",
                             "animeName",
-                            "animeCover"
+                            "animeCover",
+                            "animeType"
                           ],
                           "additionalProperties": false
                         },

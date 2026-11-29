@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  AnimeTypeSchema,
   IdSchema,
   PaginationQuerySchema,
   SuccessResponseSchema
@@ -277,7 +278,9 @@ export const WatchRoomVideoSchema = z.object({
   episode: z.number(),
   animeId: IdSchema,
   animeName: z.string(),
-  animeCover: z.string()
+  animeCover: z.string(),
+  /** 番剧类型：客户端据此给里番封面打码（老客户端不读该字段） */
+  animeType: AnimeTypeSchema
 });
 
 export type WatchRoomVideo = z.infer<typeof WatchRoomVideoSchema>;
