@@ -11,7 +11,11 @@ import {
   RoomError,
   verifyRoomPassword
 } from '../../../../utils/watch-room.js';
-import type { WatchRoomCore } from './watch-room-core.js';
+import {
+  MEMBER_DISCONNECT_GRACE_MS,
+  OWNER_DISCONNECT_GRACE_MS,
+  type WatchRoomCore
+} from './watch-room-core.js';
 
 /**
  * 密码通行证有效期（秒）：验证过一次密码后，退出/断线/换标签页回来的一段时间内
@@ -436,10 +440,23 @@ export const createWatchRoomLifecycle = (core: WatchRoomCore) => {
     },
 
     /**
+     * 断线宽限期（ms）：房主超时会解散整间房，给比普通成员更长的窗口。
+     *
+     * 不在连接建立时缓存角色：换房（owner_switch）会让角色变化，
+     * 断线那一刻查一次库最准确（一次索引查询，代价可忽略）。
+     */
+    async disconnectGraceMs(userId: string) {
+      const membership = await repo.findMembershipByUser(userId);
+      return membership?.role === 'owner'
+        ? OWNER_DISCONNECT_GRACE_MS
+        : MEMBER_DISCONNECT_GRACE_MS;
+    },
+
+    /**
      * 断线宽限期到期后的房间退出处理（不在任何房间时直接返回）：
      * 房主 → 解散；普通成员 → 退出房间。
      *
-     * 注意调用时机：连接断开后不会立刻执行，要等 30s 宽限期结束
+     * 注意调用时机：连接断开后不会立刻执行，要等宽限期结束
      * （见 watch-room-socket.ts），客户端在这段时间内重连即保留席位。
      */
     async disconnectLeave(userId: string) {

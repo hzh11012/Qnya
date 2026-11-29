@@ -16,6 +16,7 @@ import {
 } from '../../../schemas/watch-room.js';
 import { RoomError } from '../../../utils/watch-room.js';
 import type { SessionData } from '../auth/session-repository.js';
+import { MEMBER_DISCONNECT_GRACE_MS } from './internal/watch-room-core.js';
 
 /**
  * 放映室实时通信（Socket.IO）
@@ -58,11 +59,9 @@ type Ack = (result: AckResult) => void;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 
 /**
- * 断线宽限期（ms）：连接异常断开后先保留席位，等客户端 Socket.IO 自动重连。
- * 网络闪断、手机切网、页面刷新都不该让房主掉线即散房；超时未回来才真正离开。
- * 前端 room.tsx 的 RECONNECT_GRACE_MS 与此对齐。
+ * 断线宽限期见 internal/watch-room-core.ts：普通成员 30s，房主 3 分钟
+ * （房主超时等于解散房间，需要给锁屏/切后台回来的时间）。
  */
-const DISCONNECT_GRACE_MS = 30_000;
 
 class SlidingWindowLimiter {
   private hits = new Map<string, number[]>();
@@ -136,6 +135,9 @@ const registerWatchRoomSocket = async (fastify: FastifyInstance) => {
    * 否则宽限期只在接住该连接的那个实例上有效。
    */
   const pendingLeaves = new Map<string, NodeJS.Timeout>();
+
+  /** 正在查宽限期的用户：查库是异步的，期间重复 disconnect 不该各起一个计时器 */
+  const resolvingGrace = new Set<string>();
 
   const cancelPendingLeave = (userId: string) => {
     const timer = pendingLeaves.get(userId);
@@ -297,22 +299,41 @@ const registerWatchRoomSocket = async (fastify: FastifyInstance) => {
       // 会话已被新连接顶替：房间归属随账号转移，旧连接不触发离开逻辑
       if (io.sockets.adapter.rooms.has(userRoom)) return;
       // 同一用户可能有多个连接各自触发 disconnect，只保留一个计时器
-      if (pendingLeaves.has(userId)) return;
+      if (pendingLeaves.has(userId) || resolvingGrace.has(userId)) return;
 
-      const timer = setTimeout(() => {
-        pendingLeaves.delete(userId);
-        // 兜底：计时器到点时用户已重新连上（取消动作因竞态漏掉）
-        if (io.sockets.adapter.rooms.has(userRoom)) return;
-        void service.disconnectLeave(userId).catch((error: unknown) => {
-          fastify.log.error(
-            { error, userId },
-            'watch-room disconnect leave failed'
-          );
-        });
-      }, DISCONNECT_GRACE_MS);
-      // 宽限计时不阻止进程退出
-      timer.unref();
-      pendingLeaves.set(userId, timer);
+      const armLeave = (delayMs: number) => {
+        const timer = setTimeout(() => {
+          pendingLeaves.delete(userId);
+          // 兜底：计时器到点时用户已重新连上（取消动作因竞态漏掉）
+          if (io.sockets.adapter.rooms.has(userRoom)) return;
+          void service.disconnectLeave(userId).catch((error: unknown) => {
+            fastify.log.error(
+              { error, userId },
+              'watch-room disconnect leave failed'
+            );
+          });
+        }, delayMs);
+        // 宽限计时不阻止进程退出
+        timer.unref();
+        pendingLeaves.set(userId, timer);
+      };
+
+      // 宽限期按角色区分：房主超时等于解散整间房，给足锁屏回来的时间
+      resolvingGrace.add(userId);
+      void service
+        .disconnectGraceMs(userId)
+        .then(delayMs => {
+          // 查库期间已经重连/已被别的连接接管计时器，就不要再挂计时器
+          if (
+            io.sockets.adapter.rooms.has(userRoom) ||
+            pendingLeaves.has(userId)
+          ) {
+            return;
+          }
+          armLeave(delayMs);
+        })
+        .catch(() => armLeave(MEMBER_DISCONNECT_GRACE_MS))
+        .finally(() => resolvingGrace.delete(userId));
     });
 
     /**
