@@ -52,11 +52,16 @@ const createPlayRepository = (fastify: FastifyInstance) => {
   const db = fastify.db;
   const { batchStats } = fastify.videosRepository;
 
-  /** 批量附加播放量/追番数/集数与首个视频 ID（保持原有顺序，单次聚合查询） */
+  /**
+   * 批量附加播放量/追番数/集数与首个视频 ID（保持原有顺序，单次聚合查询）
+   *
+   * 只剔除 seriesId（客户端不需要，判定「同系列」已在服务端做）。type 必须留着：
+   * 响应 schema 与客户端都依赖它判断封面要不要打码，剔除后会 500。
+   */
   const attachStats = async <T extends AnimeItemRow>(
     rows: T[]
   ): Promise<
-    (Omit<T, 'seriesId' | 'type'> & {
+    (Omit<T, 'seriesId'> & {
       videoCount: number;
       videoId: string | null;
       playCount: number;
@@ -83,7 +88,7 @@ const createPlayRepository = (fastify: FastifyInstance) => {
       collectionRows.map(r => [r.animeId, r.collectionCount])
     );
 
-    return rows.map(({ seriesId, type, ...rest }) => ({
+    return rows.map(({ seriesId, ...rest }) => ({
       ...rest,
       videoCount: videoStats.get(rest.id)?.count ?? 0,
       videoId: videoStats.get(rest.id)?.firstId ?? null,
