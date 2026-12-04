@@ -19,6 +19,9 @@ declare module 'fastify' {
   }
 }
 
+/** 播放页「相关推荐」展示数量 */
+const RECOMMEND_LIMIT = 10;
+
 /** 番剧条目的基础查询列（系列/推荐共用） */
 const animeItemColumns = {
   id: animeTable.id,
@@ -51,6 +54,126 @@ type AnimeItemRow = {
 const createPlayRepository = (fastify: FastifyInstance) => {
   const db = fastify.db;
   const { batchStats } = fastify.videosRepository;
+
+  /** 客户端列在 raw SQL 里的片段（由 animeItemColumns 派生，避免两处列名漂移） */
+  const clientSelect = sql.join(
+    Object.entries(animeItemColumns).map(
+      ([key, col]) => sql`${col} AS ${sql.identifier(key)}`
+    ),
+    sql`, `
+  );
+
+  /** 可见性过滤（草稿 + 无权限的成人类型）；raw SQL 片段，anime 表不带别名 */
+  const visibleSql = (excludeTypes?: AnimeType[]) => sql`
+    ${animeTable.status} <> 'draft'
+    ${
+      excludeTypes?.length
+        ? sql`AND ${animeTable.type} NOT IN (${sql.join(
+            excludeTypes.map(type => sql`${type}`),
+            sql`, `
+          )})`
+        : sql``
+    }`;
+
+  /**
+   * 相关推荐：与当前番剧的**标签相似度**降序
+   *
+   * 之前是「同类型 + 按评分人数排序取前 10」，同类型下每部番拿到的都是同一份全局
+   * 排行榜，跟正在看什么毫无关系。现在按内容做 item-to-item 相似：
+   *   sim = Σ(共同标签的 w) / (‖A‖·‖B‖)，w = ln(1 + N / df)
+   * df 是该标签在全站可见番剧里出现的次数，所以「战斗」「恋爱」这类大众标签权重低，
+   * 「机战」「推理」这类定位标签权重高——同标签数量下，题材越贴近排得越前。
+   *
+   * 候选限定**同类型**（日本 TV / 剧场版 / 国产 / 美漫 各自成池），不跨类型混排；
+   * 同时排除同系列（上方系列列表已负责）与无权限的成人类型。
+   * 标签完全不重合的番不会进结果；不足 RECOMMEND_LIMIT 时（新番还没打标签、
+   * 冷门题材无可比项）用同类型热门补齐尾部，宁可垫底也不留空。
+   */
+  const findRelated = async (
+    anime: { id: string; seriesId: string; type: AnimeType },
+    excludeTypes?: AnimeType[]
+  ): Promise<AnimeItemRow[]> => {
+    const visible = visibleSql(excludeTypes);
+
+    const { rows } = await db.execute(sql`
+      WITH total AS (
+        SELECT count(*)::float AS n FROM ${animeTable} WHERE ${visible}
+      ),
+      freq AS (
+        SELECT att.tag_id, count(*)::float AS df
+        FROM ${animeToTagsTable} att
+        JOIN ${animeTable} ON ${animeTable.id} = att.anime_id
+        WHERE ${visible}
+        GROUP BY att.tag_id
+      ),
+      weighted AS (
+        SELECT att.anime_id, att.tag_id, ln(1 + total.n / freq.df) AS w
+        FROM ${animeToTagsTable} att
+        JOIN freq ON freq.tag_id = att.tag_id
+        CROSS JOIN total
+      ),
+      norms AS (
+        SELECT anime_id, sqrt(sum(w * w)) AS norm FROM weighted GROUP BY anime_id
+      ),
+      matched AS (
+        SELECT w.anime_id, sum(w.w * t.w) AS dot
+        FROM weighted w
+        JOIN weighted t ON t.tag_id = w.tag_id AND t.anime_id = ${anime.id}
+        WHERE w.anime_id <> ${anime.id}
+        GROUP BY w.anime_id
+      )
+      SELECT ${clientSelect},
+        m.dot / nullif(nb.norm * nt.norm, 0) AS similarity
+      FROM matched m
+      JOIN ${animeTable} ON ${animeTable.id} = m.anime_id
+      JOIN norms nb ON nb.anime_id = m.anime_id
+      CROSS JOIN (SELECT norm FROM norms WHERE anime_id = ${anime.id}) nt
+      WHERE ${visible}
+        AND ${animeTable.type} = ${anime.type}
+        AND ${animeTable.seriesId} <> ${anime.seriesId}
+      ORDER BY
+        similarity DESC NULLS LAST,
+        ${animeTable.scoreCount} DESC,
+        ${animeTable.avgScore} DESC,
+        ${animeTable.id}
+      LIMIT ${RECOMMEND_LIMIT}
+    `);
+
+    const related = (
+      rows as unknown as (AnimeItemRow & { similarity: number | null })[]
+    ).map(({ similarity, ...rest }) => rest);
+
+    if (related.length >= RECOMMEND_LIMIT) return related;
+
+    // 补齐：同类型、不同系列，按评分人数排序（即原来的全局榜，只用于尾部兜底）
+    const fill = await db
+      .select(animeItemColumns)
+      .from(animeTable)
+      .where(
+        and(
+          eq(animeTable.type, anime.type),
+          ne(animeTable.seriesId, anime.seriesId),
+          ne(animeTable.status, 'draft'),
+          ...(excludeTypes ? [notInArray(animeTable.type, excludeTypes)] : []),
+          ...(related.length
+            ? [
+                notInArray(
+                  animeTable.id,
+                  related.map(row => row.id)
+                )
+              ]
+            : [])
+        )
+      )
+      .orderBy(
+        desc(animeTable.scoreCount),
+        desc(animeTable.avgScore),
+        asc(animeTable.id)
+      )
+      .limit(RECOMMEND_LIMIT - related.length);
+
+    return [...related, ...(fill as AnimeItemRow[])];
+  };
 
   /**
    * 批量附加播放量/追番数/集数与首个视频 ID（保持原有顺序，单次聚合查询）
@@ -203,26 +326,8 @@ const createPlayRepository = (fastify: FastifyInstance) => {
             )
           )
           .orderBy(asc(animeTable.season)),
-        // 推荐：同类型、不同系列，按评分人数/均分排序
-        db
-          .select(animeItemColumns)
-          .from(animeTable)
-          .where(
-            and(
-              eq(animeTable.type, anime.type),
-              ne(animeTable.seriesId, anime.seriesId),
-              ne(animeTable.status, 'draft'),
-              ...(excludeTypes
-                ? [notInArray(animeTable.type, excludeTypes)]
-                : [])
-            )
-          )
-          .orderBy(
-            desc(animeTable.scoreCount),
-            desc(animeTable.avgScore),
-            asc(animeTable.id)
-          )
-          .limit(10),
+        // 推荐：按标签相似度（见 findRelated），不足时同类型热门补齐
+        findRelated(anime, excludeTypes),
         // 风格标签
         db
           .select({ name: tagsTable.name })
@@ -240,7 +345,7 @@ const createPlayRepository = (fastify: FastifyInstance) => {
           }
         ] as AnimeItemRow[]),
         attachStats(seriesRows as AnimeItemRow[]),
-        attachStats(recommendRows as AnimeItemRow[])
+        attachStats(recommendRows)
       ]);
 
       return {
