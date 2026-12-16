@@ -98,6 +98,7 @@ src/
 - **`playback:change-video` 的 `autoplay`**：自动连播时传 `true`，服务端把 `isPlaying: true, position: 0` 一次写进房间状态并广播（客户端各自等媒体就绪后起播）；不传则是「切完暂停」（服务端仍支持，业务上前端已统一传 `true`）。不要把「先置暂停、等客户端补 play」写回来——那条两段式路径在 `canplay` 时机不准时会让全场停在 0:00
 - **webhook token 在 query string**：qBittorrent 事件回调机制限制，无法放 header
 - **MCP 会话在进程内存**：重启丢失可接受（客户端自动重连）
+- **一个卡包只出一张卡**：`CARD_PACK_CARD_COUNT = 1`（`db/cards/tables.ts`）是抽取张数的唯一真相源，`drawCards` 不读 `def.cardCount`。理由：卡牌粒度是番剧，一包多张大概率抽到同番不同档（重复封面），观感像「只出了一张」。`card_pack_defs.card_count` 列保留（客户端包面「1 张」标签要读它、历史包也要能渲染），迁移已把历史 def 归一为 1；抽不出卡时按 `当季 → 当年 → 该类型全站` 放宽，全空才 409。**别再按 def 配置张数**——要改只能改常量 + 迁移
 - `histories` 表没有 `user_id` 单列索引：`(user_id, anime_id)` 复合唯一索引的最左前缀已覆盖
 
 ## 测试

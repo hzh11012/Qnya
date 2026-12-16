@@ -5,7 +5,10 @@ import prettier from 'eslint-config-prettier';
 import prettierPlugin from 'eslint-plugin-prettier';
 
 export default [
-  { ignores: ['dist', 'node_modules', 'build', '.husky/**'] },
+  {
+    // .workbuddy 是本地脚本/文档目录（导入番剧、发包等一次性工具），不属于产品代码
+    ignores: ['dist', 'node_modules', 'build', '.husky/**', '.workbuddy/**']
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

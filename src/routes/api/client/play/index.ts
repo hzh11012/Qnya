@@ -2,6 +2,10 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { IdSchema, SuccessResponseSchema } from '../../../../schemas/common.js';
 import {
+  WatchDropSchema,
+  WatchProgressSchema
+} from '../../../../schemas/cards.js';
+import {
   ClientDanmakuCreateSchema,
   ClientDanmakuItemSchema,
   ClientHistoryCreateSchema,
@@ -25,7 +29,13 @@ const withSeasonSuffix = <
 });
 
 export default async function (fastify: FastifyInstance) {
-  const { authenticate, rbac, playRepository, interactionRepository } = fastify;
+  const {
+    authenticate,
+    rbac,
+    playRepository,
+    interactionRepository,
+    cardsRepository
+  } = fastify;
 
   /** 播放详情（需登录；adult 内容仅高级会员/管理员可见，普通用户访问 18 内容得到 404） */
   fastify.get<{ Params: ClientPlayParams }>(
@@ -126,16 +136,31 @@ export default async function (fastify: FastifyInstance) {
       schema: {
         params: z.object({ videoId: IdSchema }),
         body: ClientHistoryCreateSchema,
-        response: { 200: SuccessResponseSchema() }
+        response: {
+          200: SuccessResponseSchema(
+            z.object({
+              drop: WatchDropSchema,
+              progress: WatchProgressSchema
+            })
+          )
+        }
       }
     },
     async (request, reply) => {
+      const { userId, role } = request.sessionData!;
+      // 先写续播事实（histories），再算掉落：第二步失败只丢一次掉落，进度已经保存
       await interactionRepository.upsertHistory(
         request.params.videoId,
-        request.sessionData!.userId,
+        userId,
         request.body
       );
-      return reply.success('进度保存成功');
+      const watch = await cardsRepository.recordWatch(
+        userId,
+        role,
+        request.params.videoId,
+        request.body.time
+      );
+      return reply.success('进度保存成功', watch);
     }
   );
 

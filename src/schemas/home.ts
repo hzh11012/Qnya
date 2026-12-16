@@ -60,5 +60,3 @@ export const HomeResponseSchema = z.object({
   /** 各类型推荐（无数据的类型不会返回） */
   animeTypes: z.array(HomeTypeRowSchema)
 });
-
-export type HomeResponse = z.infer<typeof HomeResponseSchema>;

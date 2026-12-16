@@ -27,20 +27,6 @@ export function escapeHtml(text: string): string {
 }
 
 /**
- * 高亮关键词：对名称和关键词都做 HTML 转义后再包裹 <em> 标签，
- * 保证返回的 highlightName 中的 HTML 只来自本函数。
- */
-export function highlight(name: string, keyword: string): string {
-  const safeName = escapeHtml(name);
-  const safeKeyword = escapeHtml(keyword);
-  const escaped = safeKeyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return safeName.replace(
-    new RegExp(escaped, 'gi'),
-    m => `<em class="keyword">${m}</em>`
-  );
-}
-
-/**
  * 拼音/首字母命中时的局部高亮：
  * 利用 pinyin-pro 的 match 反查关键词命中的字符下标，
  * 只包裹对应的字符（如「海贼王」中命中「haiz」则只高亮「海贼」，

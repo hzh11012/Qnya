@@ -121,7 +121,3 @@ export const DashboardStatsSchemaResponse = z.object({
     })
   })
 });
-
-export type DashboardStatsResponse = z.infer<
-  typeof DashboardStatsSchemaResponse
->;

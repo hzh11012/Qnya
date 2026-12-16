@@ -9,7 +9,3 @@ export const RecommendStatusResponseSchema = z.object({
   /** 可推荐番剧数（非草稿） */
   animeCount: z.number()
 });
-
-export type RecommendStatusResponse = z.infer<
-  typeof RecommendStatusResponseSchema
->;

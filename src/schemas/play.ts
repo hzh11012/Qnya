@@ -31,8 +31,6 @@ export const ClientPlayAnimeItemSchema = z.object({
   scoreCount: z.number()
 });
 
-export type ClientPlayAnimeItem = z.infer<typeof ClientPlayAnimeItemSchema>;
-
 /** 播放详情 */
 export const ClientPlayDetailSchema = z.object({
   animeId: IdSchema,
@@ -81,8 +79,6 @@ export const ClientPlayDetailSchema = z.object({
   recommendations: z.array(ClientPlayAnimeItemSchema)
 });
 
-export type ClientPlayDetail = z.infer<typeof ClientPlayDetailSchema>;
-
 /** 弹幕条目 */
 export const ClientDanmakuItemSchema = z.object({
   text: z.string(),
@@ -90,8 +86,6 @@ export const ClientDanmakuItemSchema = z.object({
   mode: z.enum(['scroll', 'top', 'bottom']),
   time: z.number()
 });
-
-export type ClientDanmakuItem = z.infer<typeof ClientDanmakuItemSchema>;
 
 export const ClientDanmakuCreateSchema = z.object({
   text: z.string().trim().min(1, '弹幕内容不能为空').max(50, '弹幕最多 50 字'),

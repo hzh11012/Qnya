@@ -977,6 +977,1448 @@
         }
       }
     },
+    "/api/admin/cards/defs": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "default": 1,
+              "type": "number",
+              "minimum": 1
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 10,
+              "type": "number",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "in": "query",
+            "name": "pageSize",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "keyword",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["season", "year", "tag", "craft"]
+            },
+            "in": "query",
+            "name": "layer",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"]
+            },
+            "in": "query",
+            "name": "enabled",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "number",
+                      "enum": [200]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "layer": {
+                                "type": "string",
+                                "enum": ["season", "year", "tag", "craft"]
+                              },
+                              "layerWeight": {
+                                "type": "number"
+                              },
+                              "weightMode": {
+                                "type": "string",
+                                "enum": ["sqrt", "equal"]
+                              },
+                              "filter": {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "movie",
+                                      "japanese",
+                                      "american",
+                                      "chinese",
+                                      "adult"
+                                    ]
+                                  },
+                                  "tagId": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "year": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": ["all"]
+                                      },
+                                      {
+                                        "type": "integer",
+                                        "minimum": 1980,
+                                        "maximum": 2100
+                                      }
+                                    ]
+                                  },
+                                  "month": {
+                                    "type": "string",
+                                    "enum": [
+                                      "all",
+                                      "january",
+                                      "april",
+                                      "july",
+                                      "october"
+                                    ]
+                                  }
+                                },
+                                "additionalProperties": false
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "subtitle": {
+                                "type": "string"
+                              },
+                              "themeHue": {
+                                "type": "number"
+                              },
+                              "pattern": {
+                                "type": "string"
+                              },
+                              "tierWeights": {
+                                "type": "object",
+                                "properties": {
+                                  "N": {
+                                    "type": "number"
+                                  },
+                                  "R": {
+                                    "type": "number"
+                                  },
+                                  "SR": {
+                                    "type": "number"
+                                  },
+                                  "SSR": {
+                                    "type": "number"
+                                  },
+                                  "UR": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": ["N", "R", "SR", "SSR", "UR"],
+                                "additionalProperties": false
+                              },
+                              "maxTier": {
+                                "type": "string",
+                                "enum": ["N", "R", "SR", "SSR", "UR"]
+                              },
+                              "minPool": {
+                                "type": "number"
+                              },
+                              "enabled": {
+                                "type": "boolean"
+                              },
+                              "poolSize": {
+                                "type": "number"
+                              },
+                              "eligible": {
+                                "type": "boolean"
+                              },
+                              "packCount": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "layer",
+                              "layerWeight",
+                              "weightMode",
+                              "filter",
+                              "title",
+                              "subtitle",
+                              "themeHue",
+                              "pattern",
+                              "tierWeights",
+                              "maxTier",
+                              "minPool",
+                              "enabled",
+                              "poolSize",
+                              "eligible",
+                              "packCount"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "total": {
+                          "type": "number"
+                        }
+                      },
+                      "required": ["items", "total"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["code", "message", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "layer": {
+                    "type": "string",
+                    "enum": ["season", "year", "tag", "craft"]
+                  },
+                  "layerWeight": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "weightMode": {
+                    "type": "string",
+                    "enum": ["sqrt", "equal"]
+                  },
+                  "filter": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "movie",
+                          "japanese",
+                          "american",
+                          "chinese",
+                          "adult"
+                        ]
+                      },
+                      "tagId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "year": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": ["all"]
+                          },
+                          {
+                            "type": "integer",
+                            "minimum": 1980,
+                            "maximum": 2100
+                          }
+                        ]
+                      },
+                      "month": {
+                        "type": "string",
+                        "enum": ["all", "january", "april", "july", "october"]
+                      }
+                    }
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 24
+                  },
+                  "subtitle": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32
+                  },
+                  "themeHue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 360
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 16
+                  },
+                  "tierWeights": {
+                    "type": "object",
+                    "properties": {
+                      "N": {
+                        "default": 0,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "R": {
+                        "default": 0,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "SR": {
+                        "default": 0,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "SSR": {
+                        "default": 0,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "UR": {
+                        "default": 0,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      }
+                    }
+                  },
+                  "maxTier": {
+                    "type": "string",
+                    "enum": ["N", "R", "SR", "SSR", "UR"]
+                  },
+                  "minPool": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 32767
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "layer",
+                  "layerWeight",
+                  "weightMode",
+                  "filter",
+                  "title",
+                  "subtitle",
+                  "themeHue",
+                  "pattern",
+                  "tierWeights",
+                  "maxTier",
+                  "minPool",
+                  "enabled"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "number",
+                      "enum": [200]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "layer": {
+                          "type": "string",
+                          "enum": ["season", "year", "tag", "craft"]
+                        },
+                        "layerWeight": {
+                          "type": "number"
+                        },
+                        "weightMode": {
+                          "type": "string",
+                          "enum": ["sqrt", "equal"]
+                        },
+                        "filter": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "movie",
+                                "japanese",
+                                "american",
+                                "chinese",
+                                "adult"
+                              ]
+                            },
+                            "tagId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "year": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": ["all"]
+                                },
+                                {
+                                  "type": "integer",
+                                  "minimum": 1980,
+                                  "maximum": 2100
+                                }
+                              ]
+                            },
+                            "month": {
+                              "type": "string",
+                              "enum": [
+                                "all",
+                                "january",
+                                "april",
+                                "july",
+                                "october"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "subtitle": {
+                          "type": "string"
+                        },
+                        "themeHue": {
+                          "type": "number"
+                        },
+                        "pattern": {
+                          "type": "string"
+                        },
+                        "tierWeights": {
+                          "type": "object",
+                          "properties": {
+                            "N": {
+                              "type": "number"
+                            },
+                            "R": {
+                              "type": "number"
+                            },
+                            "SR": {
+                              "type": "number"
+                            },
+                            "SSR": {
+                              "type": "number"
+                            },
+                            "UR": {
+                              "type": "number"
+                            }
+                          },
+                          "required": ["N", "R", "SR", "SSR", "UR"],
+                          "additionalProperties": false
+                        },
+                        "maxTier": {
+                          "type": "string",
+                          "enum": ["N", "R", "SR", "SSR", "UR"]
+                        },
+                        "minPool": {
+                          "type": "number"
+                        },
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "poolSize": {
+                          "type": "number"
+                        },
+                        "eligible": {
+                          "type": "boolean"
+                        },
+                        "packCount": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "layer",
+                        "layerWeight",
+                        "weightMode",
+                        "filter",
+                        "title",
+                        "subtitle",
+                        "themeHue",
+                        "pattern",
+                        "tierWeights",
+                        "maxTier",
+                        "minPool",
+                        "enabled",
+                        "poolSize",
+                        "eligible",
+                        "packCount"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["code", "message", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/cards/defs/preview": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "layer": {
+                    "type": "string",
+                    "enum": ["season", "year", "tag", "craft"]
+                  },
+                  "filter": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "movie",
+                          "japanese",
+                          "american",
+                          "chinese",
+                          "adult"
+                        ]
+                      },
+                      "tagId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "year": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": ["all"]
+                          },
+                          {
+                            "type": "integer",
+                            "minimum": 1980,
+                            "maximum": 2100
+                          }
+                        ]
+                      },
+                      "month": {
+                        "type": "string",
+                        "enum": ["all", "january", "april", "july", "october"]
+                      }
+                    }
+                  }
+                },
+                "required": ["layer", "filter"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "number",
+                      "enum": [200]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "resolvedFilter": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "movie",
+                                "japanese",
+                                "american",
+                                "chinese",
+                                "adult"
+                              ]
+                            },
+                            "tagId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "year": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": ["all"]
+                                },
+                                {
+                                  "type": "integer",
+                                  "minimum": 1980,
+                                  "maximum": 2100
+                                }
+                              ]
+                            },
+                            "month": {
+                              "type": "string",
+                              "enum": [
+                                "all",
+                                "january",
+                                "april",
+                                "july",
+                                "october"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "total": {
+                          "type": "number"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "cover": {
+                                "type": "string"
+                              },
+                              "year": {
+                                "type": "number"
+                              },
+                              "month": {
+                                "type": "string",
+                                "enum": ["january", "april", "july", "october"]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "cover",
+                              "year",
+                              "month"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": ["resolvedFilter", "total", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["code", "message", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/cards/defs/{id}": {
+      "patch": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "layer": {
+                    "type": "string",
+                    "enum": ["season", "year", "tag", "craft"]
+                  },
+                  "layerWeight": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "weightMode": {
+                    "type": "string",
+                    "enum": ["sqrt", "equal"]
+                  },
+                  "filter": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "movie",
+                          "japanese",
+                          "american",
+                          "chinese",
+                          "adult"
+                        ]
+                      },
+                      "tagId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "year": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": ["all"]
+                          },
+                          {
+                            "type": "integer",
+                            "minimum": 1980,
+                            "maximum": 2100
+                          }
+                        ]
+                      },
+                      "month": {
+                        "type": "string",
+                        "enum": ["all", "january", "april", "july", "october"]
+                      }
+                    }
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 24
+                  },
+                  "subtitle": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32
+                  },
+                  "themeHue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 360
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 16
+                  },
+                  "tierWeights": {
+                    "type": "object",
+                    "properties": {
+                      "N": {
+                        "default": 0,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "R": {
+                        "default": 0,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "SR": {
+                        "default": 0,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "SSR": {
+                        "default": 0,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "UR": {
+                        "default": 0,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      }
+                    }
+                  },
+                  "maxTier": {
+                    "type": "string",
+                    "enum": ["N", "R", "SR", "SSR", "UR"]
+                  },
+                  "minPool": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 32767
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "number",
+                      "enum": [200]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "layer": {
+                          "type": "string",
+                          "enum": ["season", "year", "tag", "craft"]
+                        },
+                        "layerWeight": {
+                          "type": "number"
+                        },
+                        "weightMode": {
+                          "type": "string",
+                          "enum": ["sqrt", "equal"]
+                        },
+                        "filter": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "movie",
+                                "japanese",
+                                "american",
+                                "chinese",
+                                "adult"
+                              ]
+                            },
+                            "tagId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "year": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": ["all"]
+                                },
+                                {
+                                  "type": "integer",
+                                  "minimum": 1980,
+                                  "maximum": 2100
+                                }
+                              ]
+                            },
+                            "month": {
+                              "type": "string",
+                              "enum": [
+                                "all",
+                                "january",
+                                "april",
+                                "july",
+                                "october"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "subtitle": {
+                          "type": "string"
+                        },
+                        "themeHue": {
+                          "type": "number"
+                        },
+                        "pattern": {
+                          "type": "string"
+                        },
+                        "tierWeights": {
+                          "type": "object",
+                          "properties": {
+                            "N": {
+                              "type": "number"
+                            },
+                            "R": {
+                              "type": "number"
+                            },
+                            "SR": {
+                              "type": "number"
+                            },
+                            "SSR": {
+                              "type": "number"
+                            },
+                            "UR": {
+                              "type": "number"
+                            }
+                          },
+                          "required": ["N", "R", "SR", "SSR", "UR"],
+                          "additionalProperties": false
+                        },
+                        "maxTier": {
+                          "type": "string",
+                          "enum": ["N", "R", "SR", "SSR", "UR"]
+                        },
+                        "minPool": {
+                          "type": "number"
+                        },
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "poolSize": {
+                          "type": "number"
+                        },
+                        "eligible": {
+                          "type": "boolean"
+                        },
+                        "packCount": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "layer",
+                        "layerWeight",
+                        "weightMode",
+                        "filter",
+                        "title",
+                        "subtitle",
+                        "themeHue",
+                        "pattern",
+                        "tierWeights",
+                        "maxTier",
+                        "minPool",
+                        "enabled",
+                        "poolSize",
+                        "eligible",
+                        "packCount"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["code", "message", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "number",
+                      "enum": [200]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["code", "message"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/cards/packs": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "default": 1,
+              "type": "number",
+              "minimum": 1
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 10,
+              "type": "number",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "in": "query",
+            "name": "pageSize",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "keyword",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "query",
+            "name": "userId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "query",
+            "name": "defId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["checkin", "watch", "craft", "admin"]
+            },
+            "in": "query",
+            "name": "source",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"]
+            },
+            "in": "query",
+            "name": "opened",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "number",
+                      "enum": [200]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "userName": {
+                                "type": "string"
+                              },
+                              "email": {
+                                "type": "string"
+                              },
+                              "def": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "layer": {
+                                    "type": "string",
+                                    "enum": ["season", "year", "tag", "craft"]
+                                  }
+                                },
+                                "required": ["id", "title", "layer"],
+                                "additionalProperties": false
+                              },
+                              "source": {
+                                "type": "string",
+                                "enum": ["checkin", "watch", "craft", "admin"]
+                              },
+                              "acquiredAt": {
+                                "type": "string"
+                              },
+                              "openedAt": {
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "userName",
+                              "email",
+                              "def",
+                              "source",
+                              "acquiredAt",
+                              "openedAt"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "total": {
+                          "type": "number"
+                        }
+                      },
+                      "required": ["items", "total"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["code", "message", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/cards/packs/{id}": {
+      "delete": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "number",
+                      "enum": [200]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["code", "message"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/cards/stats": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "number",
+                      "enum": [200]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "totals": {
+                          "type": "object",
+                          "properties": {
+                            "defs": {
+                              "type": "number"
+                            },
+                            "enabledDefs": {
+                              "type": "number"
+                            },
+                            "packs": {
+                              "type": "number"
+                            },
+                            "unopened": {
+                              "type": "number"
+                            },
+                            "opened": {
+                              "type": "number"
+                            },
+                            "checkinsToday": {
+                              "type": "number"
+                            },
+                            "packsToday": {
+                              "type": "number"
+                            },
+                            "cardsHeld": {
+                              "type": "number"
+                            },
+                            "dust": {
+                              "type": "number"
+                            },
+                            "dustHolders": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "defs",
+                            "enabledDefs",
+                            "packs",
+                            "unopened",
+                            "opened",
+                            "checkinsToday",
+                            "packsToday",
+                            "cardsHeld",
+                            "dust",
+                            "dustHolders"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "sources": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "source": {
+                                "type": "string",
+                                "enum": ["checkin", "watch", "craft", "admin"]
+                              },
+                              "packs": {
+                                "type": "number"
+                              },
+                              "opened": {
+                                "type": "number"
+                              }
+                            },
+                            "required": ["source", "packs", "opened"],
+                            "additionalProperties": false
+                          }
+                        },
+                        "tiers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "tier": {
+                                "type": "string",
+                                "enum": ["N", "R", "SR", "SSR", "UR"]
+                              },
+                              "actual": {
+                                "type": "number"
+                              },
+                              "expected": {
+                                "type": "number"
+                              }
+                            },
+                            "required": ["tier", "actual", "expected"],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": ["totals", "sources", "tiers"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["code", "message", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/cards/grant": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "defId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "emails": {
+                    "minItems": 1,
+                    "maxItems": 500,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255,
+                      "format": "email",
+                      "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                    }
+                  }
+                },
+                "required": ["defId"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "number",
+                      "enum": [200]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "defId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "granted": {
+                          "type": "number"
+                        }
+                      },
+                      "required": ["defId", "granted"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["code", "message", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/collections/": {
       "get": {
         "parameters": [
@@ -8007,6 +9449,1165 @@
         }
       }
     },
+    "/api/client/cards/overview": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "number",
+                      "enum": [200]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "checkedIn": {
+                          "type": "boolean"
+                        },
+                        "streak": {
+                          "type": "number"
+                        },
+                        "dust": {
+                          "type": "number"
+                        },
+                        "packs": {
+                          "type": "number"
+                        },
+                        "cards": {
+                          "type": "number"
+                        },
+                        "available": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "layer": {
+                                "type": "string",
+                                "enum": ["season", "year", "tag", "craft"]
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "subtitle": {
+                                "type": "string"
+                              },
+                              "themeHue": {
+                                "type": "number"
+                              },
+                              "pattern": {
+                                "type": "string"
+                              },
+                              "maxTier": {
+                                "type": "string",
+                                "enum": ["N", "R", "SR", "SSR", "UR"]
+                              },
+                              "cardCount": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "layer",
+                              "title",
+                              "subtitle",
+                              "themeHue",
+                              "pattern",
+                              "maxTier",
+                              "cardCount"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "checkedIn",
+                        "streak",
+                        "dust",
+                        "packs",
+                        "cards",
+                        "available"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["code", "message", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/client/cards/packs": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "default": 1,
+              "type": "number",
+              "minimum": 1
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 10,
+              "type": "number",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "in": "query",
+            "name": "pageSize",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "number",
+                      "enum": [200]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "def": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "layer": {
+                                    "type": "string",
+                                    "enum": ["season", "year", "tag", "craft"]
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "subtitle": {
+                                    "type": "string"
+                                  },
+                                  "themeHue": {
+                                    "type": "number"
+                                  },
+                                  "pattern": {
+                                    "type": "string"
+                                  },
+                                  "maxTier": {
+                                    "type": "string",
+                                    "enum": ["N", "R", "SR", "SSR", "UR"]
+                                  },
+                                  "cardCount": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "layer",
+                                  "title",
+                                  "subtitle",
+                                  "themeHue",
+                                  "pattern",
+                                  "maxTier",
+                                  "cardCount"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "count": {
+                                "type": "number"
+                              },
+                              "oldestAt": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "packIds": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                }
+                              }
+                            },
+                            "required": ["def", "count", "oldestAt", "packIds"],
+                            "additionalProperties": false
+                          }
+                        },
+                        "total": {
+                          "type": "number"
+                        }
+                      },
+                      "required": ["items", "total"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["code", "message", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/client/cards/checkin": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "number",
+                      "enum": [200]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "alreadyChecked": {
+                          "type": "boolean"
+                        },
+                        "streak": {
+                          "type": "number"
+                        },
+                        "pack": {
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "packId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "def": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "layer": {
+                                  "type": "string",
+                                  "enum": ["season", "year", "tag", "craft"]
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "subtitle": {
+                                  "type": "string"
+                                },
+                                "themeHue": {
+                                  "type": "number"
+                                },
+                                "pattern": {
+                                  "type": "string"
+                                },
+                                "maxTier": {
+                                  "type": "string",
+                                  "enum": ["N", "R", "SR", "SSR", "UR"]
+                                },
+                                "cardCount": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "layer",
+                                "title",
+                                "subtitle",
+                                "themeHue",
+                                "pattern",
+                                "maxTier",
+                                "cardCount"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": ["packId", "def"],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": ["alreadyChecked", "streak", "pack"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["code", "message", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/client/cards/packs/open": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "packIds": {
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  }
+                },
+                "required": ["packIds"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "number",
+                      "enum": [200]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "packs": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "packId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "def": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "layer": {
+                                    "type": "string",
+                                    "enum": ["season", "year", "tag", "craft"]
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "subtitle": {
+                                    "type": "string"
+                                  },
+                                  "themeHue": {
+                                    "type": "number"
+                                  },
+                                  "pattern": {
+                                    "type": "string"
+                                  },
+                                  "maxTier": {
+                                    "type": "string",
+                                    "enum": ["N", "R", "SR", "SSR", "UR"]
+                                  },
+                                  "cardCount": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "layer",
+                                  "title",
+                                  "subtitle",
+                                  "themeHue",
+                                  "pattern",
+                                  "maxTier",
+                                  "cardCount"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "cards": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "animeId": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "cover": {
+                                      "type": "string"
+                                    },
+                                    "type": {
+                                      "type": "string",
+                                      "enum": [
+                                        "movie",
+                                        "japanese",
+                                        "american",
+                                        "chinese",
+                                        "adult"
+                                      ]
+                                    },
+                                    "year": {
+                                      "type": "number"
+                                    },
+                                    "seasonName": {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    "tier": {
+                                      "type": "string",
+                                      "enum": ["N", "R", "SR", "SSR", "UR"]
+                                    },
+                                    "isNew": {
+                                      "type": "boolean"
+                                    },
+                                    "inCollection": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "animeId",
+                                    "name",
+                                    "cover",
+                                    "type",
+                                    "year",
+                                    "seasonName",
+                                    "tier",
+                                    "isNew",
+                                    "inCollection"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": ["packId", "def", "cards"],
+                            "additionalProperties": false
+                          }
+                        },
+                        "dust": {
+                          "type": "number"
+                        }
+                      },
+                      "required": ["packs", "dust"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["code", "message", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/client/cards/binder": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "default": 1,
+              "type": "number",
+              "minimum": 1
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 10,
+              "type": "number",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "in": "query",
+            "name": "pageSize",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["N", "R", "SR", "SSR", "UR"]
+            },
+            "in": "query",
+            "name": "tier",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "keyword",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "number",
+                      "enum": [200]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "animeId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "cover": {
+                                "type": "string"
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "movie",
+                                  "japanese",
+                                  "american",
+                                  "chinese",
+                                  "adult"
+                                ]
+                              },
+                              "year": {
+                                "type": "number"
+                              },
+                              "month": {
+                                "type": "string"
+                              },
+                              "seasonName": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "tier": {
+                                "type": "string",
+                                "enum": ["N", "R", "SR", "SSR", "UR"]
+                              },
+                              "count": {
+                                "type": "number"
+                              },
+                              "lastAt": {
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "animeId",
+                              "name",
+                              "cover",
+                              "type",
+                              "year",
+                              "month",
+                              "seasonName",
+                              "tier",
+                              "count",
+                              "lastAt"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "total": {
+                          "type": "number"
+                        },
+                        "stats": {
+                          "type": "object",
+                          "properties": {
+                            "anime": {
+                              "type": "number"
+                            },
+                            "animeOwned": {
+                              "type": "number"
+                            },
+                            "tiers": {
+                              "type": "number"
+                            },
+                            "owned": {
+                              "type": "number"
+                            },
+                            "cards": {
+                              "type": "number"
+                            },
+                            "duplicates": {
+                              "type": "number"
+                            },
+                            "fourFull": {
+                              "type": "number"
+                            },
+                            "ur": {
+                              "type": "number"
+                            },
+                            "tierOwned": {
+                              "type": "object",
+                              "properties": {
+                                "N": {
+                                  "type": "number"
+                                },
+                                "R": {
+                                  "type": "number"
+                                },
+                                "SR": {
+                                  "type": "number"
+                                },
+                                "SSR": {
+                                  "type": "number"
+                                },
+                                "UR": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": ["N", "R", "SR", "SSR", "UR"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "anime",
+                            "animeOwned",
+                            "tiers",
+                            "owned",
+                            "cards",
+                            "duplicates",
+                            "fourFull",
+                            "ur",
+                            "tierOwned"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": ["items", "total", "stats"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["code", "message", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/client/cards/anime/{animeId}": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "animeId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "number",
+                      "enum": [200]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "anime": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "cover": {
+                              "type": "string"
+                            },
+                            "banner": {
+                              "type": "string"
+                            },
+                            "description": {
+                              "type": "string"
+                            },
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "movie",
+                                "japanese",
+                                "american",
+                                "chinese",
+                                "adult"
+                              ]
+                            },
+                            "year": {
+                              "type": "number"
+                            },
+                            "month": {
+                              "type": "string"
+                            },
+                            "seasonName": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "avgScore": {
+                              "type": "number"
+                            },
+                            "scoreCount": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "cover",
+                            "banner",
+                            "description",
+                            "type",
+                            "year",
+                            "month",
+                            "seasonName",
+                            "avgScore",
+                            "scoreCount"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "tiers": {
+                          "type": "object",
+                          "properties": {
+                            "N": {
+                              "type": "number"
+                            },
+                            "R": {
+                              "type": "number"
+                            },
+                            "SR": {
+                              "type": "number"
+                            },
+                            "SSR": {
+                              "type": "number"
+                            },
+                            "UR": {
+                              "type": "number"
+                            }
+                          },
+                          "required": ["N", "R", "SR", "SSR", "UR"],
+                          "additionalProperties": false
+                        },
+                        "videoId": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": ["anime", "tiers", "videoId"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["code", "message", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/client/cards/decompose": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "minItems": 1,
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "animeId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "tier": {
+                          "type": "string",
+                          "enum": ["N", "R", "SR", "SSR", "UR"]
+                        },
+                        "count": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 999
+                        }
+                      },
+                      "required": ["animeId", "tier", "count"]
+                    }
+                  },
+                  "dryRun": {
+                    "default": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": ["items"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "number",
+                      "enum": [200]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "gained": {
+                          "type": "number"
+                        },
+                        "dust": {
+                          "type": "number"
+                        },
+                        "plan": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "animeId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "tier": {
+                                "type": "string",
+                                "enum": ["N", "R", "SR", "SSR", "UR"]
+                              },
+                              "count": {
+                                "type": "number"
+                              },
+                              "max": {
+                                "type": "number"
+                              },
+                              "accepted": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "animeId",
+                              "tier",
+                              "count",
+                              "max",
+                              "accepted"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": ["gained", "dust", "plan"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["code", "message", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/client/cards/decompose-all": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "number",
+                      "enum": [200]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "count": {
+                          "type": "number"
+                        },
+                        "gained": {
+                          "type": "number"
+                        },
+                        "dust": {
+                          "type": "number"
+                        }
+                      },
+                      "required": ["count", "gained", "dust"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["code", "message", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/client/cards/craft": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  }
+                },
+                "required": ["count"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "number",
+                      "enum": [200]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "dust": {
+                          "type": "number"
+                        },
+                        "packs": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          }
+                        },
+                        "def": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "layer": {
+                              "type": "string",
+                              "enum": ["season", "year", "tag", "craft"]
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "subtitle": {
+                              "type": "string"
+                            },
+                            "themeHue": {
+                              "type": "number"
+                            },
+                            "pattern": {
+                              "type": "string"
+                            },
+                            "maxTier": {
+                              "type": "string",
+                              "enum": ["N", "R", "SR", "SSR", "UR"]
+                            },
+                            "cardCount": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "layer",
+                            "title",
+                            "subtitle",
+                            "themeHue",
+                            "pattern",
+                            "maxTier",
+                            "cardCount"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": ["dust", "packs", "def"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["code", "message", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/client/cards/watch-progress": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "number",
+                      "enum": [200]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "seconds": {
+                          "type": "number"
+                        },
+                        "checks": {
+                          "type": "number"
+                        },
+                        "drops": {
+                          "type": "number"
+                        },
+                        "nextAt": {
+                          "nullable": true,
+                          "type": "number"
+                        }
+                      },
+                      "required": ["seconds", "checks", "drops", "nextAt"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["code", "message", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/client/feedback/{animeId}": {
       "post": {
         "requestBody": {
@@ -9382,9 +11983,93 @@
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "drop": {
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "packId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "def": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "layer": {
+                                  "type": "string",
+                                  "enum": ["season", "year", "tag", "craft"]
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "subtitle": {
+                                  "type": "string"
+                                },
+                                "themeHue": {
+                                  "type": "number"
+                                },
+                                "pattern": {
+                                  "type": "string"
+                                },
+                                "maxTier": {
+                                  "type": "string",
+                                  "enum": ["N", "R", "SR", "SSR", "UR"]
+                                },
+                                "cardCount": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "layer",
+                                "title",
+                                "subtitle",
+                                "themeHue",
+                                "pattern",
+                                "maxTier",
+                                "cardCount"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": ["packId", "def"],
+                          "additionalProperties": false
+                        },
+                        "progress": {
+                          "type": "object",
+                          "properties": {
+                            "seconds": {
+                              "type": "number"
+                            },
+                            "checks": {
+                              "type": "number"
+                            },
+                            "drops": {
+                              "type": "number"
+                            },
+                            "nextAt": {
+                              "nullable": true,
+                              "type": "number"
+                            }
+                          },
+                          "required": ["seconds", "checks", "drops", "nextAt"],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": ["drop", "progress"],
+                      "additionalProperties": false
                     }
                   },
-                  "required": ["code", "message"],
+                  "required": ["code", "message", "data"],
                   "additionalProperties": false
                 }
               }

@@ -141,6 +141,13 @@
       "when": 1795453507475,
       "tag": "0019_watch-room",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796480719473,
+      "tag": "0020_cards",
+      "breakpoints": true
     }
   ]
 }

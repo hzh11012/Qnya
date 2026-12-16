@@ -56,5 +56,3 @@ export const SettingsInfoSchemaResponse = z.object({
     inSync: z.boolean()
   })
 });
-
-export type SettingsInfoResponse = z.infer<typeof SettingsInfoSchemaResponse>;

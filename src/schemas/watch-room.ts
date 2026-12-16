@@ -105,8 +105,6 @@ export const WatchRoomCreateSchema = z.object({
   videoId: IdSchema
 });
 
-export type WatchRoomCreateInput = z.infer<typeof WatchRoomCreateSchema>;
-
 /** 公开房间列表查询（按开播时间倒序分页） */
 export const WatchRoomListQuerySchema = z.object({
   ...PaginationQuerySchema
@@ -173,8 +171,6 @@ export const WatchRoomChatSchema = z.object({
     .min(1, '消息内容不能为空')
     .max(200, '消息最多 200 字')
 });
-
-export type WatchRoomChatInput = z.infer<typeof WatchRoomChatSchema>;
 
 /** 消息历史查询 */
 export const WatchRoomMessageQuerySchema = z.object({
@@ -269,8 +265,6 @@ export const WatchRoomMessageSchema = z.object({
   system: WatchRoomSystemInfoSchema.optional()
 });
 
-export type WatchRoomMessage = z.infer<typeof WatchRoomMessageSchema>;
-
 /** 当前播放视频信息 */
 export const WatchRoomVideoSchema = z.object({
   videoId: IdSchema,
@@ -282,8 +276,6 @@ export const WatchRoomVideoSchema = z.object({
   /** 番剧类型：客户端据此给里番封面打码（老客户端不读该字段） */
   animeType: AnimeTypeSchema
 });
-
-export type WatchRoomVideo = z.infer<typeof WatchRoomVideoSchema>;
 
 /** 权威播放状态 */
 export const WatchRoomPlaybackSchema = z.object({
@@ -308,8 +300,6 @@ export const WatchRoomMemberSchema = z.object({
   joinedAt: z.date()
 });
 
-export type WatchRoomMember = z.infer<typeof WatchRoomMemberSchema>;
-
 /** 房间详情（大厅 / 详情页共用） */
 export const WatchRoomDetailSchema = z.object({
   id: IdSchema,
@@ -325,15 +315,11 @@ export const WatchRoomDetailSchema = z.object({
   createdAt: z.date()
 });
 
-export type WatchRoomDetail = z.infer<typeof WatchRoomDetailSchema>;
-
 /** 房间完整状态（成员视角） */
 export const WatchRoomStateSchema = WatchRoomDetailSchema.extend({
   members: z.array(WatchRoomMemberSchema),
   me: z.object({ role: z.enum(['owner', 'member']) })
 });
-
-export type WatchRoomState = z.infer<typeof WatchRoomStateSchema>;
 
 /** 公开房间列表条目 */
 export const WatchRoomListItemSchema = z.object({
@@ -347,8 +333,6 @@ export const WatchRoomListItemSchema = z.object({
   currentVideo: WatchRoomVideoSchema.nullable(),
   createdAt: z.date()
 });
-
-export type WatchRoomListItem = z.infer<typeof WatchRoomListItemSchema>;
 
 // ============================================
 // 后台管理（admin）Schema
@@ -381,10 +365,6 @@ export const AdminWatchRoomListItemSchema = z.object({
   createdAt: z.date()
 });
 
-export type AdminWatchRoomListItem = z.infer<
-  typeof AdminWatchRoomListItemSchema
->;
-
 /** 管理端编辑房间（只改名称/公告，公开状态与密码归房主） */
 export const AdminWatchRoomUpdateSchema = z
   .object(WatchRoomInfoShape)
@@ -399,8 +379,6 @@ export const AdminWatchRoomMemberSchema = z.object({
   joinedAt: z.date()
 });
 
-export type AdminWatchRoomMember = z.infer<typeof AdminWatchRoomMemberSchema>;
-
 /** 管理端黑名单条目（被房主移出、当前无法再加入该房间的用户） */
 export const AdminWatchRoomBanSchema = z.object({
   userId: IdSchema,
@@ -408,8 +386,6 @@ export const AdminWatchRoomBanSchema = z.object({
   avatar: z.string().nullable(),
   bannedAt: z.date()
 });
-
-export type AdminWatchRoomBan = z.infer<typeof AdminWatchRoomBanSchema>;
 
 /** 管理端消息记录查询：可按类型筛选（chat / system） */
 export const AdminWatchRoomMessageQuerySchema = z.object({

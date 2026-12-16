@@ -82,4 +82,4 @@ const buildApp = async (
   return fastify;
 };
 
-export { options, buildApp };
+export { buildApp };
