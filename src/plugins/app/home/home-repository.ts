@@ -128,7 +128,9 @@ const createHomeRepository = (fastify: FastifyInstance) => {
         animeId: row.animeId,
         type: row.type,
         videoId: videoStats.get(row.animeId)?.firstId ?? null,
-        name: row.name + buildSeasonSuffix(row.season, row.seasonName),
+        name:
+          row.name +
+          buildSeasonSuffix(row.season, row.seasonName, row.type, row.name),
         // TMDB banner 存的是 w500，大图场景换 w1280 避免拉伸模糊（非 TMDB URL 不含该段，不受影响）
         banner: row.banner?.replace('/w500/', '/w1280/') ?? null,
         description: row.description,
@@ -168,7 +170,9 @@ const createHomeRepository = (fastify: FastifyInstance) => {
         animeId: row.animeId,
         type: row.type,
         videoId: videoStats.get(row.animeId)?.firstId ?? null,
-        name: row.name + buildSeasonSuffix(row.season, row.seasonName),
+        name:
+          row.name +
+          buildSeasonSuffix(row.season, row.seasonName, row.type, row.name),
         cover: row.cover,
         remark: row.remark,
         status: row.status,
@@ -225,7 +229,9 @@ const createHomeRepository = (fastify: FastifyInstance) => {
           type: row.type,
           // 优先跳转到观看过的那一集（续播），否则取第一集
           videoId: row.watchedVideoId ?? stats?.firstId ?? null,
-          name: row.name + buildSeasonSuffix(row.season, row.seasonName),
+          name:
+            row.name +
+            buildSeasonSuffix(row.season, row.seasonName, row.type, row.name),
           banner: row.banner,
           remark: row.remark,
           status: row.status,
@@ -259,6 +265,7 @@ const createHomeRepository = (fastify: FastifyInstance) => {
             .select({
               animeId: animeTable.id,
               name: animeTable.name,
+              type: animeTable.type,
               season: animeTable.season,
               seasonName: animeTable.seasonName,
               cover: animeTable.cover,
@@ -301,7 +308,14 @@ const createHomeRepository = (fastify: FastifyInstance) => {
               animeId: row.animeId,
               type: types[index],
               videoId: videoStats.get(row.animeId)?.firstId ?? null,
-              name: row.name + buildSeasonSuffix(row.season, row.seasonName),
+              name:
+                row.name +
+                buildSeasonSuffix(
+                  row.season,
+                  row.seasonName,
+                  row.type,
+                  row.name
+                ),
               cover: row.cover,
               remark: row.remark,
               status: row.status,

@@ -11,10 +11,12 @@ import {
 import { highlightByPinyin, escapeHtml } from '../../../../utils/pinyin.js';
 import { t2s } from '../../../../utils/t2s.js';
 import { buildSeasonSuffix } from '../../../../utils/season.js';
+import type { AnimeType } from '../../../../db/index.js';
 
 interface SeasonInfo {
   season: number;
   seasonName: string | null;
+  type: AnimeType;
 }
 
 /**
@@ -31,7 +33,10 @@ const buildHighlight = (
 ) => {
   // 展示文案与季后缀格式保持一致（季名优先，其次第N季，第一季不拼）
   const display =
-    name + (season ? buildSeasonSuffix(season.season, season.seasonName) : '');
+    name +
+    (season
+      ? buildSeasonSuffix(season.season, season.seasonName, season.type, name)
+      : '');
   // match 同时兼容字面与拼音匹配，繁体关键词先归一化
   const highlighted = highlightByPinyin(display, t2s(keyword));
   return highlighted ?? escapeHtml(display);
@@ -105,7 +110,7 @@ export default async function (fastify: FastifyInstance) {
           ...rest,
           highlightName: buildHighlight(
             rest.name,
-            { season, seasonName },
+            { season, seasonName, type: rest.type },
             keyword
           )
         };

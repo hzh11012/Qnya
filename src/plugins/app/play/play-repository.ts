@@ -325,7 +325,11 @@ const createPlayRepository = (fastify: FastifyInstance) => {
               ne(animeTable.status, 'draft')
             )
           )
-          .orderBy(asc(animeTable.season)),
+          .orderBy(
+            asc(animeTable.season),
+            asc(animeTable.year),
+            asc(animeTable.month)
+          ),
         // 推荐：按标签相似度（见 findRelated），不足时同类型热门补齐
         findRelated(anime, excludeTypes),
         // 风格标签

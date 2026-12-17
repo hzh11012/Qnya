@@ -33,7 +33,15 @@ export function registerCreateAnime(
         type: z.enum(['movie', 'japanese', 'american', 'chinese', 'adult']),
         year: z.number().describe('上映年份'),
         month: z.enum(['january', 'april', 'july', 'october']),
-        season: z.number().optional().default(1).describe('季数，默认 1'),
+        season: z
+          .number()
+          .min(0)
+          .max(100)
+          .multipleOf(0.5)
+          .optional()
+          .describe(
+            '所属季 / 系列内排序号（必填项，未传默认 1）：正季填 1、2、3…；剧场版/总集篇也需填系列内唯一位置号，可用 0 或 x.5（如 1.5）放在季前/两季之间'
+          ),
         seasonName: z.string().optional().describe('季名称，可选'),
         director: z.string().optional().default('未知').describe('导演'),
         cv: z.string().optional().default('未知').describe('声优列表'),
@@ -82,14 +90,19 @@ export function registerCreateAnime(
         }
       }
 
+      // 所属季必填（可填 0 / x.5），未传默认第 1 季
       const s = season ?? 1;
+      const isMovie = type === 'movie';
+      const label = isMovie
+        ? `《${name}》剧场版（系列位置 ${s}）`
+        : `《${name}》第 ${s} 季`;
       const existing = await animeRepository.findBySeriesAndSeason(seriesId, s);
       if (existing) {
         return {
           content: [
             {
               type: 'text',
-              text: `《${name}》第 ${s} 季已存在，无需重复入库`
+              text: `${label}已存在，无需重复入库`
             }
           ],
           isError: true
@@ -121,7 +134,7 @@ export function registerCreateAnime(
             content: [
               {
                 type: 'text',
-                text: `《${name}》第 ${s} 季已存在，无需重复入库`
+                text: `${label}已存在，无需重复入库`
               }
             ],
             isError: true
@@ -134,7 +147,7 @@ export function registerCreateAnime(
         content: [
           {
             type: 'text',
-            text: `✅ 《${name}》第 ${s} 季已入库，状态: ${status ?? 'draft'}，系列: ${seriesName}`
+            text: `✅ ${label}已入库，状态: ${status ?? 'draft'}，系列: ${seriesName}`
           }
         ]
       };

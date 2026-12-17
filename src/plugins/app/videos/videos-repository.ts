@@ -82,6 +82,7 @@ const createVideosRepository = (fastify: FastifyInstance) => {
             views: videosTable.views,
             createdAt: videosTable.createdAt,
             animeName: animeTable.name,
+            animeType: animeTable.type,
             animeSeason: animeTable.season,
             animeSeasonName: animeTable.seasonName,
             animeCover: animeTable.cover
@@ -102,6 +103,7 @@ const createVideosRepository = (fastify: FastifyInstance) => {
         items: items.map(
           ({
             animeName,
+            animeType,
             animeSeason,
             animeSeasonName,
             animeCover,
@@ -109,7 +111,7 @@ const createVideosRepository = (fastify: FastifyInstance) => {
           }) => ({
             ...rest,
             anime: {
-              name: `${animeName}${buildSeasonSuffix(animeSeason, animeSeasonName)}`,
+              name: `${animeName}${buildSeasonSuffix(animeSeason, animeSeasonName, animeType, animeName)}`,
               cover: animeCover
             }
           })

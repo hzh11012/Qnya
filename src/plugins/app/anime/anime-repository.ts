@@ -66,7 +66,7 @@ const createAnimeRepository = (fastify: FastifyInstance) => {
     cover: string;
     banner: string;
     status: string;
-    type: string;
+    type: AnimeType;
     director: string;
     cv: string;
     year: number;
@@ -179,7 +179,7 @@ const createAnimeRepository = (fastify: FastifyInstance) => {
       return anime ?? null;
     },
 
-    /** 根据系列和季查找 */
+    /** 根据系列和季（系列内排序号）查找 */
     async findBySeriesAndSeason(seriesId: string, season: number) {
       const [anime] = await db
         .select()
@@ -195,14 +195,12 @@ const createAnimeRepository = (fastify: FastifyInstance) => {
     async create(anime: AddAnimeBody) {
       const { tags, ...animeData } = anime;
       // 空季名称归一化为 null（“第一季”等无名称的情况由客户端按季数展示）
-      if (animeData.seasonName != null) {
-        animeData.seasonName = animeData.seasonName.trim() || null;
+      const values = { ...animeData };
+      if (values.seasonName != null) {
+        values.seasonName = values.seasonName.trim() || null;
       }
       const created = await db.transaction(async tx => {
-        const [anime] = await tx
-          .insert(animeTable)
-          .values(animeData)
-          .returning();
+        const [anime] = await tx.insert(animeTable).values(values).returning();
 
         await tx
           .insert(animeToTagsTable)
@@ -405,12 +403,16 @@ const createAnimeRepository = (fastify: FastifyInstance) => {
     /** 按 ID 获取季信息（搜索联想展示季后缀用） */
     async findSeasonByIds(ids: string[]) {
       if (ids.length === 0)
-        return new Map<string, { season: number; seasonName: string | null }>();
+        return new Map<
+          string,
+          { season: number; seasonName: string | null; type: AnimeType }
+        >();
       const rows = await db
         .select({
           id: animeTable.id,
           season: animeTable.season,
-          seasonName: animeTable.seasonName
+          seasonName: animeTable.seasonName,
+          type: animeTable.type
         })
         .from(animeTable)
         .where(inArray(animeTable.id, ids));
@@ -625,14 +627,15 @@ const createAnimeRepository = (fastify: FastifyInstance) => {
           id: animeTable.id,
           name: animeTable.name,
           season: animeTable.season,
-          seasonName: animeTable.seasonName
+          seasonName: animeTable.seasonName,
+          type: animeTable.type
         })
         .from(animeTable)
         // 草稿未发布，不作为关联选项
         .where(notInArray(animeTable.status, ['draft']))
         .orderBy(asc(animeTable.name));
       return rows.map(r => ({
-        label: `${r.name}${buildSeasonSuffix(r.season, r.seasonName)}`,
+        label: `${r.name}${buildSeasonSuffix(r.season, r.seasonName, r.type, r.name)}`,
         value: r.id
       }));
     }

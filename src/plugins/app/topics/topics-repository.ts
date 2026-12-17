@@ -75,6 +75,7 @@ const createTopicsRepository = (fastify: FastifyInstance) => {
                 topicId: animeToTopicsTable.topicId,
                 animeId: animeTable.id,
                 animeName: animeTable.name,
+                animeType: animeTable.type,
                 animeSeason: animeTable.season,
                 animeSeasonName: animeTable.seasonName
               })
@@ -91,7 +92,7 @@ const createTopicsRepository = (fastify: FastifyInstance) => {
         const list = animeByTopic.get(r.topicId) ?? [];
         list.push({
           id: r.animeId,
-          name: `${r.animeName}${buildSeasonSuffix(r.animeSeason, r.animeSeasonName)}`
+          name: `${r.animeName}${buildSeasonSuffix(r.animeSeason, r.animeSeasonName, r.animeType, r.animeName)}`
         });
         animeByTopic.set(r.topicId, list);
       }
@@ -301,7 +302,8 @@ const createTopicsRepository = (fastify: FastifyInstance) => {
         // 展示文案 = 名称 + 季后缀（与搜索列表一致）
         .map(a => ({
           ...a,
-          name: a.name + buildSeasonSuffix(a.season, a.seasonName)
+          name:
+            a.name + buildSeasonSuffix(a.season, a.seasonName, a.type, a.name)
         }));
 
       return {

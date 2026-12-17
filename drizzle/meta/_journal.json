@@ -148,6 +148,13 @@
       "when": 1796480719473,
       "tag": "0020_cards",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797528375847,
+      "tag": "0021_anime-season-position",
+      "breakpoints": true
     }
   ]
 }

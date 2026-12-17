@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import fp from 'fastify-plugin';
 import { seriesTable, animeTable } from '../../../db/index.js';
-import { eq, inArray, like, sql } from 'drizzle-orm';
+import { asc, eq, inArray, like, sql } from 'drizzle-orm';
 import { SeriesListQuery, AddSeriesBody } from '../../../schemas/series.js';
 import { escapeLike } from '../../../utils/like.js';
 import { calcOffset, buildOrderBy } from '../../../utils/paginated-query.js';
@@ -82,6 +82,12 @@ const createSeriesRepository = (fastify: FastifyInstance) => {
               })
               .from(animeTable)
               .where(inArray(animeTable.seriesId, seriesIds))
+              // 系列内按排序号（正季→季间/季前）再按发行时间
+              .orderBy(
+                asc(animeTable.season),
+                asc(animeTable.year),
+                asc(animeTable.month)
+              )
           : [];
 
       const animeBySeries = new Map<string, typeof animeRows>();

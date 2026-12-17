@@ -1,0 +1,1 @@
+ALTER TABLE "anime" ALTER COLUMN "season" SET DATA TYPE real;

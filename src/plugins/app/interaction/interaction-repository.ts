@@ -199,7 +199,9 @@ const createInteractionRepository = (fastify: FastifyInstance) => {
         items: rows.map(row => ({
           animeId: row.animeId,
           type: row.type,
-          name: row.name + buildSeasonSuffix(row.season, row.seasonName),
+          name:
+            row.name +
+            buildSeasonSuffix(row.season, row.seasonName, row.type, row.name),
           cover: row.cover,
           remark: row.remark,
           status: row.status,
@@ -269,7 +271,9 @@ const createInteractionRepository = (fastify: FastifyInstance) => {
         items: rows.map(row => ({
           animeId: row.animeId,
           type: row.type,
-          name: row.name + buildSeasonSuffix(row.season, row.seasonName),
+          name:
+            row.name +
+            buildSeasonSuffix(row.season, row.seasonName, row.type, row.name),
           banner: row.banner,
           videoId: row.videoId,
           episode: row.episode,

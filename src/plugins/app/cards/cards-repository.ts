@@ -1994,7 +1994,7 @@ const createCardsRepository = (fastify: FastifyInstance) => {
     });
   };
 
-  /** 手动发放：emails 为空 = 全体启用用户中有权限接收者；单事务分批写入，source 固定 admin */
+  /** 手动发放：emails 为空 = 全体启用用户中有权限接收者；quantity 为每人发放数量；单事务分批写入，source 固定 admin */
   const adminGrant = async (
     body: AdminCardGrantBody,
     operatorId: string
@@ -2072,20 +2072,24 @@ const createCardsRepository = (fastify: FastifyInstance) => {
       targets = eligible;
     }
 
+    // 每个目标用户发放 quantity 个，批量写入时按总行数分批（每批约 500 行）
+    const quantity = body.quantity;
     const granted = await db.transaction(async tx => {
+      const usersPerChunk = Math.max(1, Math.floor(500 / quantity));
       let total = 0;
-      for (let i = 0; i < targets.length; i += 500) {
-        const chunk = targets.slice(i, i + 500);
+      for (let i = 0; i < targets.length; i += usersPerChunk) {
+        const chunk = targets.slice(i, i + usersPerChunk);
+        const rows = chunk.flatMap(userId =>
+          Array.from({ length: quantity }, () => ({
+            userId,
+            defId: def.id,
+            source: 'admin' as const,
+            resolvedFilter: resolved
+          }))
+        );
         const inserted = await tx
           .insert(cardPacksTable)
-          .values(
-            chunk.map(userId => ({
-              userId,
-              defId: def.id,
-              source: 'admin' as const,
-              resolvedFilter: resolved
-            }))
-          )
+          .values(rows)
           .returning({ id: cardPacksTable.id });
         total += inserted.length;
       }
@@ -2097,6 +2101,7 @@ const createCardsRepository = (fastify: FastifyInstance) => {
       defId: def.id,
       title: def.title,
       grantAll: !body.emails?.length,
+      quantity,
       granted
     });
 

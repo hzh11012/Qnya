@@ -47,8 +47,8 @@ export const animeTable = pgTable(
     director: varchar({ length: 25 }).notNull(),
     /** 动漫声优 */
     cv: text().notNull(),
-    /** 动漫所属季 */
-    season: smallint().notNull(),
+    /** 动漫所属季 / 系列内排序号：必填，支持 0 与 x.5（同剧集集号） */
+    season: real().notNull(),
     /** 动漫所属季名称 */
     seasonName: varchar('season_name', { length: 25 }),
     /** 动漫平均评分 */

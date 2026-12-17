@@ -90,8 +90,9 @@
                   },
                   "season": {
                     "type": "number",
-                    "minimum": 1,
-                    "maximum": 100
+                    "minimum": 0,
+                    "maximum": 100,
+                    "multipleOf": 0.5
                   },
                   "seasonName": {
                     "nullable": true,
@@ -578,8 +579,9 @@
                   },
                   "season": {
                     "type": "number",
-                    "minimum": 1,
-                    "maximum": 100
+                    "minimum": 0,
+                    "maximum": 100,
+                    "multipleOf": 0.5
                   },
                   "seasonName": {
                     "nullable": true,
@@ -2360,6 +2362,12 @@
                     "type": "string",
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "quantity": {
+                    "default": 1,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
                   },
                   "emails": {
                     "minItems": 1,

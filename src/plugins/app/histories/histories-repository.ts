@@ -46,6 +46,7 @@ const createHistoriesRepository = (fastify: FastifyInstance) => {
             userName: usersTable.name,
             videoEpisode: videosTable.episode,
             animeName: animeTable.name,
+            animeType: animeTable.type,
             animeSeason: animeTable.season,
             animeSeasonName: animeTable.seasonName,
             animeCover: animeTable.cover
@@ -72,6 +73,7 @@ const createHistoriesRepository = (fastify: FastifyInstance) => {
             userName,
             videoEpisode,
             animeName,
+            animeType,
             animeSeason,
             animeSeasonName,
             animeCover,
@@ -80,7 +82,7 @@ const createHistoriesRepository = (fastify: FastifyInstance) => {
             ...rest,
             user: { name: userName },
             anime: {
-              name: `${animeName}${buildSeasonSuffix(animeSeason, animeSeasonName)} (第${videoEpisode}集)`,
+              name: `${animeName}${buildSeasonSuffix(animeSeason, animeSeasonName, animeType, animeName)} (第${videoEpisode}集)`,
               cover: animeCover
             }
           })

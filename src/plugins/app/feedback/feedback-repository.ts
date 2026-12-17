@@ -57,6 +57,7 @@ const createFeedbackRepository = (fastify: FastifyInstance) => {
             createdAt: feedbackTable.createdAt,
             userName: usersTable.name,
             animeName: animeTable.name,
+            animeType: animeTable.type,
             animeSeason: animeTable.season,
             animeSeasonName: animeTable.seasonName,
             animeCover: animeTable.cover
@@ -81,6 +82,7 @@ const createFeedbackRepository = (fastify: FastifyInstance) => {
           ({
             userName,
             animeName,
+            animeType,
             animeSeason,
             animeSeasonName,
             animeCover,
@@ -89,7 +91,7 @@ const createFeedbackRepository = (fastify: FastifyInstance) => {
             ...rest,
             user: { name: userName },
             anime: {
-              name: `${animeName}${buildSeasonSuffix(animeSeason, animeSeasonName)}`,
+              name: `${animeName}${buildSeasonSuffix(animeSeason, animeSeasonName, animeType, animeName)}`,
               cover: animeCover
             }
           })

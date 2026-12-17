@@ -547,9 +547,11 @@ export const AdminCardPackListSchema = z.object({
   total: z.number()
 });
 
-/** 手动发放：emails 为空 = 全部启用用户 */
+/** 手动发放：emails 为空 = 全部启用用户；quantity 为每个目标用户发放的包数 */
 export const AdminCardGrantBodySchema = z.object({
   defId: IdSchema,
+  /** 每个目标用户发放的数量（默认 1，单次最多 100） */
+  quantity: z.number().int().min(1).max(100).default(1),
   emails: z.array(EmailSchema).min(1).max(500).optional()
 });
 

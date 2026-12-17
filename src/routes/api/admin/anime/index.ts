@@ -63,7 +63,12 @@ export default async function (fastify: FastifyInstance) {
       }
 
       try {
-        await animeRepository.create({ seriesId, season, tags, ...rest });
+        await animeRepository.create({
+          seriesId,
+          season,
+          tags,
+          ...rest
+        });
       } catch (error) {
         // 兼发竞态兑底：预检查通过后仍可能撞唯一索引
         if (isUniqueViolation(error)) {
@@ -151,7 +156,9 @@ export default async function (fastify: FastifyInstance) {
 
       if (seriesId !== undefined || season !== undefined) {
         const checkSeriesId = seriesId ?? existingAnime.seriesId;
-        const checkSeason = season ?? existingAnime.season;
+        // undefined 表示未修改所属季，沿用原值
+        const checkSeason =
+          season !== undefined ? season : existingAnime.season;
         const duplicate = await animeRepository.findBySeriesAndSeason(
           checkSeriesId,
           checkSeason

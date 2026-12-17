@@ -44,7 +44,7 @@ export default async function (fastify: FastifyInstance) {
       // 展示文案 = 名称 + 季后缀（与热门/搜索一致）
       const items = data.items.map(a => ({
         ...a,
-        name: a.name + buildSeasonSuffix(a.season, a.seasonName)
+        name: a.name + buildSeasonSuffix(a.season, a.seasonName, a.type, a.name)
       }));
 
       return reply.success('获取猜你喜欢成功', { items, total: data.total });
@@ -72,7 +72,7 @@ export default async function (fastify: FastifyInstance) {
       // 展示文案 = 名称 + 季后缀（与热门/搜索一致）
       const items = data.items.map(a => ({
         ...a,
-        name: a.name + buildSeasonSuffix(a.season, a.seasonName)
+        name: a.name + buildSeasonSuffix(a.season, a.seasonName, a.type, a.name)
       }));
 
       return reply.success('获取番剧列表成功', { items, total: data.total });

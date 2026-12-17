@@ -12,6 +12,13 @@ const animeType = [
 ] as const;
 const animeMonth = ['january', 'april', 'july', 'october'] as const;
 
+/** 所属季 / 系列内排序号（同剧集集号）：必填，支持 0 与 x.5 步进 */
+const animeSeason = z.coerce
+  .number()
+  .min(0)
+  .max(100)
+  .multipleOf(0.5, '所属季仅支持 0.5 的整数倍');
+
 export const AddAnimeSchema = z.object({
   seriesId: IdSchema,
   name: z.string().min(1).max(100),
@@ -25,7 +32,7 @@ export const AddAnimeSchema = z.object({
   month: z.enum(animeMonth),
   director: z.string().min(1).max(25),
   cv: z.string().min(1).max(1000),
-  season: z.coerce.number().min(1).max(100),
+  season: animeSeason,
   // nullable：管理端允许不填季名称（如第一季），由客户端按季数自行展示；
   // 表单空值通常以 "" 提交，允许它并在仓储层归一化为 null
   seasonName: z.string().max(25).nullable().optional(),
@@ -53,7 +60,7 @@ export const UpdateAnimeBodySchema = z.object({
   month: z.enum(animeMonth).optional(),
   director: z.string().min(1).max(25).optional(),
   cv: z.string().min(1).max(1000).optional(),
-  season: z.coerce.number().min(1).max(100).optional(),
+  season: animeSeason.optional(),
   // nullable 与 optional 语义不同：null/"" 表示清空该字段，缺省表示不修改
   seasonName: z.string().max(25).nullable().optional(),
   tags: z.array(IdSchema).min(1).optional()

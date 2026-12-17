@@ -41,6 +41,7 @@ const createCollectionsRepository = (fastify: FastifyInstance) => {
             createdAt: collectionsTable.createdAt,
             userName: usersTable.name,
             animeName: animeTable.name,
+            animeType: animeTable.type,
             animeSeason: animeTable.season,
             animeSeasonName: animeTable.seasonName,
             animeCover: animeTable.cover
@@ -65,6 +66,7 @@ const createCollectionsRepository = (fastify: FastifyInstance) => {
           ({
             userName,
             animeName,
+            animeType,
             animeSeason,
             animeSeasonName,
             animeCover,
@@ -73,7 +75,7 @@ const createCollectionsRepository = (fastify: FastifyInstance) => {
             ...rest,
             user: { name: userName },
             anime: {
-              name: `${animeName}${buildSeasonSuffix(animeSeason, animeSeasonName)}`,
+              name: `${animeName}${buildSeasonSuffix(animeSeason, animeSeasonName, animeType, animeName)}`,
               cover: animeCover
             }
           })

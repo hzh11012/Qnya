@@ -17,15 +17,23 @@ import {
   type ClientRatingCreate
 } from '../../../../schemas/play.js';
 import { buildSeasonSuffix } from '../../../../utils/season.js';
+import type { AnimeType } from '../../../../db/index.js';
 
 /** 展示文案 = 名称 + 季后缀（与搜索/专题/热门一致） */
 const withSeasonSuffix = <
-  T extends { name: string; season: number; seasonName: string | null }
+  T extends {
+    name: string;
+    season: number;
+    seasonName: string | null;
+    type: AnimeType;
+  }
 >(
   item: T
 ) => ({
   ...item,
-  name: item.name + buildSeasonSuffix(item.season, item.seasonName)
+  name:
+    item.name +
+    buildSeasonSuffix(item.season, item.seasonName, item.type, item.name)
 });
 
 export default async function (fastify: FastifyInstance) {
@@ -62,7 +70,14 @@ export default async function (fastify: FastifyInstance) {
 
       return reply.success('获取播放详情成功', {
         ...detail,
-        name: detail.name + buildSeasonSuffix(detail.season, detail.seasonName),
+        name:
+          detail.name +
+          buildSeasonSuffix(
+            detail.season,
+            detail.seasonName,
+            detail.type,
+            detail.name
+          ),
         series: detail.series.map(withSeasonSuffix),
         recommendations: detail.recommendations.map(withSeasonSuffix)
       });
